@@ -10,6 +10,9 @@ import se.lexicon.todo_app.repository.AttachmentRepository;
 import se.lexicon.todo_app.repository.PersonRepository;
 import se.lexicon.todo_app.repository.TodoRepository;
 
+
+import java.time.LocalDateTime;
+
 @Configuration
 public class DataInitializer {
     @Autowired
@@ -47,9 +50,39 @@ public class DataInitializer {
                 Person savedUser2 = personRepo.save(person2);
                 System.out.println("User2 created with username: " + savedUser2.getUser().getUsername());
 
+                System.out.println("Creating initial todos...");
+
+                Todo todo1 = new Todo(
+                        "Complete Project Documentation",
+                        "Write comprehensive documentation for the new features",
+                        false,
+                        LocalDateTime.of(2025, 8, 15, 12, 0));
+                todo1.setPerson(person1);
+
+                Todo savedTodo1 = todoRepo.save(todo1);
+                System.out.println("Todo1 created with title: " + savedTodo1.getTitle() + "");
+
+                Todo todo2 = new Todo(
+                        "Review Code Changes",
+                        "Review and approve pending pull requests",
+                        false,
+                        LocalDateTime.of(2025, 8, 9, 12, 0));
+                todo2.setPerson(person2);
 
 
+                Todo savedTodo2 = todoRepo.save(todo2);
+                System.out.println("Todo2 created with title: " + savedTodo2.getTitle() + "");
 
+                Todo todo3 = new Todo(
+                        "Deploy Application Updates",
+                        "Deploy the latest version to production",
+                        false,
+                        LocalDateTime.of(2025, 8, 7, 12, 0));
+                todo3.setPerson(person1);
+
+
+                Todo savedTodo3 = todoRepo.save(todo3);
+                System.out.println("Todo3 created with title: " + savedTodo3.getTitle() + "");
 
             }
         };
