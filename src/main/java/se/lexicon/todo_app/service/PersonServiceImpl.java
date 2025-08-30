@@ -3,6 +3,8 @@ package se.lexicon.todo_app.service;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import se.lexicon.notify.model.Email;
+import se.lexicon.notify.service.MessageService;
 import se.lexicon.todo_app.dto.PersonDto;
 import se.lexicon.todo_app.dto.PersonRegistrationDto;
 import se.lexicon.todo_app.entity.Person;
@@ -20,6 +22,7 @@ public class PersonServiceImpl implements PersonService {
     private final PersonRepository personRepository;
 
     // To use notify-util-spring module for email service inject its dependency (MessageService<Email> emailService)
+    MessageService<Email> emailService;
 
     private final UserRepository userRepository;
 
@@ -71,7 +74,7 @@ public class PersonServiceImpl implements PersonService {
         // Save Person (cascade will save User)
         person = personRepository.save(person);
 
-        // emailService.sendMessage(new Email(person.getEmail(), "Welcome to Todo App", "Hello " + person.getName() + ",\n\nThank you for registering with us!"));
+         emailService.sendMessage(new Email(person.getEmail(), "Welcome to Todo App", "Hello " + person.getName() + ",\n\nThank you for registering with us!"));
 
         // emailService.sendMessage(new Email(person.getEmail(), "Welcome to Todo App", "Hello " + person.getName() + ",\n\nThank you for registering with us!"));
 
