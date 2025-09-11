@@ -6,6 +6,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import se.lexicon.todo_app.dto.AttachmentDto;
 import se.lexicon.todo_app.dto.TodoDto;
 import se.lexicon.todo_app.entity.Person;
 import se.lexicon.todo_app.entity.Todo;
@@ -136,12 +137,14 @@ public class TodoServiceTest {
         updatedTodo.setId(TEST_TODO_ID);
         updatedTodo.setPerson(person);
 
+        List<AttachmentDto> attachmentsToDelete = List.of();
+
         when(todoRepository.findById(TEST_TODO_ID)).thenReturn(Optional.of(todo));
         when(personRepository.findById(TEST_PERSON_ID)).thenReturn(Optional.of(person));
         when(todoRepository.save(any(Todo.class))).thenReturn(updatedTodo);
 
         // Act
-        TodoDto result = todoService.update(TEST_TODO_ID, updateDto);
+        TodoDto result = todoService.update(TEST_TODO_ID, updateDto, attachmentsToDelete);
 
         // Assert
         assertNotNull(result);

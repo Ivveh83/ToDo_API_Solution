@@ -1,5 +1,6 @@
 package se.lexicon.todo_app.service;
 
+import se.lexicon.todo_app.dto.AttachmentDto;
 import se.lexicon.todo_app.dto.TodoDto;
 import java.util.List;
 
@@ -10,7 +11,7 @@ public interface TodoService {
     
     List<TodoDto> findAll();
     
-    TodoDto update(Long id, TodoDto todoDto);
+    TodoDto update(Long id, TodoDto todoDto, List<AttachmentDto> attachmentsToDelete);
     
     void delete(Long id);
     

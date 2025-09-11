@@ -102,7 +102,7 @@ public class TodoServiceImpl implements TodoService {
     }
 
     @Override
-    public TodoDto update(Long id, TodoDto todoDto) {
+    public TodoDto update(Long id, TodoDto todoDto, List<AttachmentDto> attachmentsToDelete) {
         Todo existingTodo = todoRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("Todo not found"));
 
@@ -119,10 +119,30 @@ public class TodoServiceImpl implements TodoService {
             existingTodo.setPerson(null);
         }
 
+        if (!attachmentsToDelete.isEmpty()) {
+            List<Long> attachmentsToDeleteIds = attachmentsToDelete
+                    .stream()
+                    .map((AttachmentDto::id)).toList();
+            System.out.println("attachmentsToDeleteIds: " + attachmentsToDeleteIds + "");
+            try {
+                existingTodo.getAttachments().removeIf(attachment ->
+                        attachmentsToDeleteIds.contains(attachment.getId())
+                );
+            } catch (UnsupportedOperationException e) {
+                throw new UnsupportedOperationException(e);
+            }
+
+
+
+        }
+
+
         // Handle attachments
+//        System.out.println("todoDto attachments: " + todoDto.attachments());
         if (todoDto.attachments() != null && !todoDto.attachments().isEmpty()) {
+//            System.out.println("Attachments before loop: " + existingTodo.getAttachments());
             // Clear existing attachments
-            existingTodo.getAttachments().clear();
+//            existingTodo.getAttachments().clear();
 
             // Add new attachments
             for (AttachmentDto attachmentDto : todoDto.attachments()) {
@@ -134,6 +154,7 @@ public class TodoServiceImpl implements TodoService {
                 existingTodo.addAttachment(attachment);
             }
         }
+//        System.out.println("Attachments after loop: " + existingTodo.getAttachments());
 
         Todo updatedTodo = todoRepository.save(existingTodo);
         return convertToDto(updatedTodo);

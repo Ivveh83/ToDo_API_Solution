@@ -10,6 +10,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.security.access.prepost.PreAuthorize;
@@ -34,6 +35,7 @@ public class TodoController {
 
     private final TodoService todoService;
 
+    @Autowired
     public TodoController(TodoService todoService) {
         this.todoService = todoService;
     }
@@ -74,6 +76,7 @@ public class TodoController {
             @RequestPart("todo") @Valid TodoDto todoDto,
             @Parameter(description = "File attachments (max 5 files, 2MB each)")
             @RequestPart(value = "files", required = false) MultipartFile[] files) {
+        System.out.println("Running createTodo");
         validateFiles(files);
         List<AttachmentDto> attachments = convertFilesToAttachments(files);
         todoDto = todoDto.withAttachments(attachments);
@@ -99,13 +102,19 @@ public class TodoController {
             @PathVariable @NotNull(message = "Id cannot be null") Long id,
             @Parameter(description = "Updated todo details")
             @RequestPart("todo") @Valid TodoDto todoDto,
+            @RequestPart(value = "attachmentsToDelete", required = false) List<AttachmentDto> attachmentsToDelete,
             @Parameter(description = "File attachments (max 5 files, 2MB each)")
             @RequestPart(value = "files", required = false) MultipartFile[] files) {
-
+        System.out.println("Running updateTodo");
+        System.out.println("Files: " + files);
         validateFiles(files);
         List<AttachmentDto> attachments = convertFilesToAttachments(files);
+        System.out.println("attachments = " + attachments + "");
         todoDto = todoDto.withAttachments(attachments);
-        return todoService.update(id, todoDto);
+        System.out.println("todoDto = " + todoDto);
+        if (attachmentsToDelete == null) attachmentsToDelete = new ArrayList<>();
+        if (attachmentsToDelete != null) System.out.println("attachmentsToDelete = " + attachmentsToDelete);
+        return todoService.update(id, todoDto, attachmentsToDelete);
     }
 
 
